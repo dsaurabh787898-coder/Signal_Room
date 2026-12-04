@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: signal-room
+    runtime: python
+    branch: main
+    # Persistent disks require paid compute.
+    plan: 0.5c-512mb
+    numInstances: 1
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      gunicorn --bind "0.0.0.0:$PORT" --workers 1 --threads 4 --timeout 60 'app:create_app()'
+    healthCheckPath: /
+    disk:
+      name: signal-room-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_PATH
+        value: /var/data/signal-room.sqlite3
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+    # To enable email, add RESEND_API_KEY, MAIL_FROM, and MAIL_TO in Render.
