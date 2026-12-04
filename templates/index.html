@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block head %}<script defer src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Sample training program</p>
+  <h1>AI &amp; Automation<br>Foundations<span>.</span></h1>
+  <p>Explore the six-week program, ask about fees or schedules, and send a sample enquiry.</p>
+  <a class="button secondary" href="#enquiry">Send an enquiry <span aria-hidden="true">↓</span></a>
+</section>
+
+<div class="workspace">
+  <section class="card" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Program assistant</h2>
+    <p class="muted">Answers use the sample program guide. Keep personal details out of chat.</p>
+    {% if not gemini_ready %}
+      <p class="notice">Chat setup required. Set <code>GEMINI_API_KEY</code> in <code>.env</code> and restart Flask. You can still browse the guide below.</p>
+    {% else %}
+      <p id="gemini-status" class="provider-status" role="status"
+         data-url="{{ url_for('chat_status') }}">Checking Gemini…</p>
+    {% endif %}
+    <div class="suggestions" aria-label="Suggested questions">
+      <button type="button" data-question="What are the fees?">Fees</button>
+      <button type="button" data-question="What is the weekend schedule?">Weekend schedule</button>
+      <button type="button" data-question="Are beginners eligible?">Eligibility</button>
+    </div>
+    <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Chat messages">
+      <p class="message">Hi! Ask me about the program, tuition, eligibility, or sample policies.</p>
+    </div>
+    <form id="chat-form" data-url="{{ url_for('chat') }}" data-csrf="{{ csrf_token }}">
+      <label for="question">Your question</label>
+      <div class="chat-compose">
+        <input id="question" maxlength="500" placeholder="What would you like to know?" required>
+        <button type="submit">Ask</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="enquiry" class="card" aria-labelledby="enquiry-heading">
+    <h2 id="enquiry-heading">Send an enquiry</h2>
+    <p class="muted">Use fictional contact details. Submissions are stored as sample leads.</p>
+    {% for receipt in get_flashed_messages(category_filter=['receipt']) %}
+      <p class="receipt" role="status">{{ receipt }}</p>
+    {% endfor %}
+    {% if errors %}<p class="error" role="alert">Check the highlighted fields below.</p>{% endif %}
+    {% macro field(name, label, type, limit, required=true) %}
+      <div class="field">
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" type="{{ type }}" maxlength="{{ limit }}"
+               value="{{ values.get(name, '') }}" {% if required %}required{% endif %}
+               {% if name in errors %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {% if name in errors %}<small id="{{ name }}-error" class="error">{{ errors[name] }}</small>{% endif %}
+      </div>
+    {% endmacro %}
+    <form action="{{ url_for('enquiry', _anchor='enquiry') }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <div class="field-pair">
+        {{ field('name', 'Name', 'text', 100) }}
+        {{ field('email', 'Email', 'email', 254) }}
+      </div>
+      <div class="field-pair">
+        {{ field('phone', 'Phone (optional)', 'tel', 25, false) }}
+        <div class="field">
+          <label for="interest">Interest</label>
+          <select id="interest" name="interest" required
+                  {% if 'interest' in errors %}aria-invalid="true" aria-describedby="interest-error"{% endif %}>
+            <option value="">Choose an interest</option>
+            {% for interest in interests %}
+              <option {% if values.get('interest') == interest %}selected{% endif %}>{{ interest }}</option>
+            {% endfor %}
+          </select>
+          {% if 'interest' in errors %}<small id="interest-error" class="error">{{ errors.interest }}</small>{% endif %}
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="3" maxlength="1000" required
+                  {% if 'message' in errors %}aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ values.get('message', '') }}</textarea>
+        {% if 'message' in errors %}<small id="message-error" class="error">{{ errors.message }}</small>{% endif %}
+      </div>
+      <button type="submit">Save sample enquiry <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+</div>
+
+<section id="guide" class="guide" aria-labelledby="guide-heading">
+  <h2 id="guide-heading">Sample program guide</h2>
+  <div class="guide-grid">
+    {% for passage in passages %}
+      <details id="source-{{ passage.title | lower | replace(' ', '-') }}">
+        <summary>{{ passage.title }}</summary>
+        <p>{{ passage.text }}</p>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

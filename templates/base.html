@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Signal Room · AI &amp; Automation Foundations{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell nav" aria-label="Main">
+      <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Signal Room</a>
+      <div class="nav-links">
+        <a href="{{ url_for('index', _anchor='guide') }}">Program guide</a>
+        <a href="{{ url_for('dashboard') }}">Admin</a>
+      </div>
+    </nav>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+  <footer class="shell footer"><strong>Signal Room</strong><span>Fictional training program · Sample data only</span></footer>
+</body>
+</html>

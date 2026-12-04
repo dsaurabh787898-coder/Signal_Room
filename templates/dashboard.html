@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · Signal Room{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+  <div><p class="eyebrow">Sample lead management</p><h1>Admin dashboard</h1></div>
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button class="secondary">Sign out</button>
+  </form>
+</div>
+<div class="stats">
+  <div class="card"><strong>{{ counts.leads }}</strong><span>Saved enquiries</span></div>
+  <div class="card"><strong>{{ counts.accepted }}</strong><span>Emails accepted by Resend</span></div>
+  <div class="card"><strong>{{ counts.other }}</strong><span>Other email outcomes</span></div>
+</div>
+<section class="card panel">
+  <h2>Sample leads</h2>
+  <div class="table-tools">
+    <form class="search" method="get">
+      <label for="q">Search leads</label>
+      <div class="chat-compose">
+        <input id="q" type="search" name="q" maxlength="200" value="{{ query }}" placeholder="Name, email or interest">
+        <button>Search</button>
+      </div>
+    </form>
+    <a class="button secondary" href="{{ url_for('export', q=query) }}">Export CSV</a>
+  </div>
+  <p class="muted">{{ leads | length }} matching enquiries</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Sample lead table">
+    <table>
+      <thead><tr><th scope="col">ID</th><th scope="col">Contact</th><th scope="col">Interest</th><th scope="col">Message</th><th scope="col">Saved (UTC)</th></tr></thead>
+      <tbody>
+        {% for lead in leads %}
+          <tr><td>#{{ lead.id }}</td><td><strong>{{ lead.name }}</strong><br>{{ lead.email }}{% if lead.phone %}<br>{{ lead.phone }}{% endif %}</td>
+              <td>{{ lead.interest }}</td><td>{{ lead.message }}</td><td>{{ lead.created_at }}</td></tr>
+        {% else %}
+          <tr><td colspan="5">No matching enquiries.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="card panel">
+  <h2>Recent activity</h2>
+  <ul class="activity">
+    {% for event in activity %}
+      <li><strong>{{ event.kind }}</strong> <span class="muted">· Enquiry #{{ event.lead_id }} · {{ event.created_at }} UTC</span><br>{{ event.detail }}</li>
+    {% else %}
+      <li>Activity appears after the first sample enquiry.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

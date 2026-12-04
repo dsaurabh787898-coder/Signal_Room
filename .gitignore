@@ -1,0 +1,10 @@
+.env
+.venv/
+instance/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.db-*
+*:Zone.Identifier
+Codenixia_Round1_AI_Business_Automation_Assessment*.pdf

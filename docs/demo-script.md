@@ -1,0 +1,13 @@
+# Signal Room demo script
+
+Target runtime of 6 minutes and 15 seconds. Open the home page and a separate admin tab before recording. For the live chatbot demonstration, configure Gemini and try the example question first. To show an accepted notification, configure Resend with a recipient you control. Keep credentials and the contents of `.env` off-screen.
+
+| Time | On screen | What to say and do |
+| --- | --- | --- |
+| 0:00–0:40 | Home page | “Signal Room helps visitors explore a fictional AI and automation training program and sends enquiries to a private dashboard. Everything you’ll see about the program, its fees, and its policies is sample material.” Scroll to the guide and open the schedule entry. |
+| 0:40–1:40 | Assistant | Click Fees. Read the answer and point out the source title. Ask “What scholarships are available?” to show the insufficient-information path. “We match words against keywords from the guide and pass up to three passages to Gemini. The browser receives the answer and the titles of the passages consulted. The Gemini key stays on the server.” If the key is unavailable, show the actual setup state and explain what remains to be verified. |
+| 1:40–2:40 | Enquiry | Enter a one-character name, learner@example.com, General enquiry, and “Is there a weekend cohort?” Submit to show server validation. Change the name to Demo Learner, leave phone blank, and submit again. Read the numbered receipt. |
+| 2:40–3:50 | Admin | Show the sign-in screen, enter the passcode off-screen, then find Demo Learner. Open recent activity and show the separate lead and email entries. “SQLite commits the lead before contacting Resend. The accepted state means Resend returned a message ID. With no Resend configuration, the activity shows that email is unconfigured.” Search for a missing name, clear the search, and export CSV. |
+| 3:50–5:05 | Architecture and code | Follow the arrows from browser to Flask and then to the guide, Gemini, SQLite, and Resend. Open `knowledge.json`, the retry loop in `integrations.py`, and the transaction in `storage.py`. “Two retry delays cap the number of requests at three. No model training is needed because the guide is small and editable.” |
+| 5:05–5:50 | Tests and deployment | Show the passing test command. Explain that provider responses are mocked in the automated tests. If deployed, show the HTTPS URL and describe how the mounted disk preserves leads across restarts. For a local recording, show localhost and identify public hosting as pending. |
+| 5:50–6:15 | Dashboard and README | Sign out, confirm the dashboard requires sign-in again, then show the README and submission checklist. |
